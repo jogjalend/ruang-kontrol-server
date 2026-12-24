@@ -1,15 +1,15 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ruang Kontrol 360</title>
+<title>Cyber Command Center 360</title>
 <meta name="claude:search" content="A 3D blocky control room you look around in 360 degrees. Eight wall screens can each be named and linked to a Telegram bot, channel, group or web link from a small bottom panel.">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
-*{box-sizing:inherit}html,body{height:100%;margin:0;overflow:hidden;background:#0b100d;color:#e6f2e6;font:13px system-ui,sans-serif}
+*{box-sizing:inherit}html,body{height:100%;margin:0;overflow:hidden;background:#030711;color:#d9f7ff;font:13px system-ui,sans-serif}
 canvas{position:fixed;inset:0;touch-action:none}
-#ed{max-height:80%;overflow:auto}#p,#ed{position:fixed;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:#151c17ee;border:2px solid #46584a;border-radius:4px;padding:6px}
+#ed{max-height:80%;overflow:auto}#p,#ed{position:fixed;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:linear-gradient(145deg,#071526f2,#080d1cf2);border:1px solid #16d9ff;border-radius:12px;padding:8px;box-shadow:0 0 22px #00bfff33,inset 0 0 18px #153a5544;backdrop-filter:blur(10px)}
 .r{display:flex;gap:5px;align-items:center}#n{flex:1;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-button,a.b,input,select{font:inherit;color:inherit;background:#263029;border:1px solid #56695a;border-radius:3px;padding:8px 10px;text-decoration:none;min-width:0}
-input,select{width:100%;margin-bottom:6px;font-size:16px}#ed{display:none}[aria-pressed=true]{border-color:#5f8}
-</style></head><body>
+button,a.b,input,select{font:inherit;color:inherit;background:linear-gradient(145deg,#10263a,#091321);border:1px solid #247b9c;border-radius:7px;padding:8px 10px;text-decoration:none;min-width:0}
+input,select{width:100%;margin-bottom:6px;font-size:16px}#ed{display:none}[aria-pressed=true]{border-color:#54f5ff;box-shadow:0 0 12px #00d9ff88}
+#n{color:#72efff;text-shadow:0 0 9px #00cfff}button:active,a.b:active{background:#16445c}#ed{box-shadow:0 0 25px #00cfff44}\n</style></head><body>
 <div id="p"><div class="r" style="margin-bottom:5px"><button id="prev" aria-label="Layar sebelumnya">◀</button><div id="n" aria-live="polite"></div><button id="next" aria-label="Layar berikutnya">▶</button></div>
 <div class="r" style="justify-content:center"><button id="auto" aria-pressed="false">Putar</button><button id="zo">−</button><button id="zi">+</button><button id="set">Atur</button><a class="b" id="open" target="_blank" rel="noopener">Buka</a></div></div>
 <div id="ed"><select id="s" aria-label="Pilih layar"></select><input id="nm" placeholder="Nama layar" maxlength="18"><select id="ty" aria-label="Jenis"><option>Bot</option><option>Channel</option><option>Grup</option><option>Web</option></select><input id="ln" placeholder="@username atau https://t.me/..." autocapitalize="off"><select id="cid" aria-label="Chat dari bot"></select><input id="key" type="password" placeholder="Kunci akses server"><div id="er" role="alert"></div><div class="r"><button id="save">Simpan</button><button id="del">Putuskan</button><button id="x">Tutup</button></div></div>
@@ -20,26 +20,39 @@ if(!window.THREE){$('n').textContent='Mesin 3D gagal dimuat. Muat ulang.';throw 
 let D=Array.from({length:8},(_,i)=>({nm:'Layar '+(i+1),ty:'Bot',ln:''}));
 try{const v=JSON.parse(localStorage.getItem('rk360'));if(v&&v.length===8)D=v}catch(e){}
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(ren.domElement);
-const sc=new THREE.Scene();sc.fog=new THREE.Fog(0x0b100d,10,24);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x030711);sc.fog=new THREE.Fog(0x030711,12,29);
 const cam=new THREE.PerspectiveCamera(75,1,.1,60);cam.rotation.order='YXZ';
 function tex(base,rx,ry){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
 for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=base+Math.random()*16|0;g.fillStyle=`rgb(${v},${v+3},${v+2})`;g.fillRect(x*8,y*8,8,8)}
 g.strokeStyle='#0008';g.lineWidth=3;g.strokeRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.wrapS=t.wrapT=1000;t.repeat.set(rx,ry);return t}
 function box(w,h,d,m,x,y,z,p=sc){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o}
 const lam=o=>new THREE.MeshLambertMaterial(o),glow=c=>new THREE.MeshBasicMaterial({color:c});
-box(18,.2,18,lam({map:tex(38,18,18)}),0,-2.3,0);box(18,.2,18,lam({map:tex(22,12,12)}),0,3.6,0);
-sc.add(new THREE.AmbientLight(0x8899aa,.75));
-const wall=lam({map:tex(48,6,6)}),dark=lam({color:0x1d2420}),wood=lam({color:0x5a4028});
+const floorMat=lam({map:tex(13,18,18),color:0x62788c}),ceilMat=lam({map:tex(8,12,12),color:0x526477});
+box(18,.2,18,floorMat,0,-2.3,0);box(18,.2,18,ceilMat,0,3.6,0);
+sc.add(new THREE.AmbientLight(0x7896c8,.48));
+const wall=lam({map:tex(17,6,6),color:0x637b91}),dark=lam({color:0x071421}),wood=lam({color:0x102b40});
+const neonC=glow(0x00dfff),neonP=glow(0x8a42ff),metal=lam({color:0x17283a}),black=lam({color:0x030811});
+for(let k=-1;k<=1;k++){box(.045,.035,15,neonC,k*5,3.43,0);box(15,.035,.045,neonP,0,3.43,k*5);box(.035,.025,15,neonC,k*5,-2.18,0)}
+box(3.8,.18,1.45,metal,0,-1.28,-1.1);box(3.65,.08,1.3,black,0,-1.17,-1.1);
+for(let k=-1;k<=1;k++){box(.88,.62,.07,glow(0x071d2b),k*1.12,-.55,-1.55);box(.05,.35,.05,metal,k*1.12,-.98,-1.55);box(.42,.025,.025,glow(k===1?0x9d52ff:0x00eaff),k*1.2,-1.16,-.42)}
+for(let side=0;side<4;side++){const a=side*Math.PI/2;const rack=new THREE.Group();rack.position.set(Math.sin(a)*5.1,-2.2,-Math.cos(a)*5.1);rack.rotation.y=a;rack.scale.setScalar(.8);sc.add(rack);
+box(1.35,3.35,.8,black,0,1.68,0,rack);box(1.18,3.1,.08,metal,0,1.68,-.43,rack);
+for(let q=0;q<6;q++){box(.88,.035,.025,neonC,0,.48+q*.46,-.49,rack);for(let j=0;j<3;j++)box(.07,.07,.025,glow(j===1?0x9a48ff:0x20e7a5),-.34+j*.34,.65+q*.46,-.49,rack)}}
 const scr=[],R=7;
 for(let i=0;i<8;i++){const g=new THREE.Group();g.rotation.y=-i*Math.PI/4;sc.add(g);
 box(5.9,6,.3,wall,0,.6,-R-.2,g);box(4.2,2.6,.15,dark,0,.6,-R+.02,g);
+box(4.35,.045,.045,neonC,0,2.02,-R+.12,g);box(4.35,.045,.045,neonP,0,-.82,-R+.12,g);
+box(.045,2.85,.045,neonC,-2.15,.6,-R+.12,g);box(.045,2.85,.045,neonP,2.15,.6,-R+.12,g);
+for(let q=0;q<5;q++)box(.38,.055,.045,glow(q%2?0x9a48ff:0x00dfff),-1.45+q*.72,-1.9,-R+.12,g);
 const c=document.createElement('canvas');c.width=512;c.height=300;const t=new THREE.CanvasTexture(c);
 const m=box(3.9,2.3,.05,new THREE.MeshBasicMaterial({map:t,fog:false}),0,.6,-R+.13,g);m.userData.i=i;scr.push({m,c,t});
 box(3.6,.7,1,dark,0,-1.45,-R+.9,g);
 for(let k=0;k<9;k++)box(.18,.1,.18,glow([0xee4444,0x44dd66,0x4488ee,0xeebb33][k%4]),-1.4+k*.35,-1.05,-R+1,g);
 box(.35,6,.5,wood,2.9,.6,-R+.2,g);
 box(.06,.8,.06,dark,0,3.1,-5,g);box(.45,.5,.45,glow(0xffc466),0,2.55,-5,g)}
-for(const p of[[0,0],[4,4],[-4,-4],[4,-4],[-4,4]]){const l=new THREE.PointLight(0xffaa55,.5,11);l.position.set(p[0],2.4,p[1]);sc.add(l)}
+for(const p of[[0,0],[4,4],[-4,-4],[4,-4],[-4,4]]){const l=new THREE.PointLight(0x00bfff,.85,13);l.position.set(p[0],2.4,p[1]);sc.add(l)}
+const purpleLight=new THREE.PointLight(0x8a35ff,1.1,12);purpleLight.position.set(-3,1.4,-3);sc.add(purpleLight);
+const cyanLight=new THREE.PointLight(0x00dfff,1.3,14);cyanLight.position.set(3,1.2,-3);sc.add(cyanLight);
 const core=box(.8,.8,.8,new THREE.MeshBasicMaterial({color:0x5ff,wireframe:true}),0,-1.2,-2.5);
 const V=[];let err='',key='';try{key=localStorage.getItem('rkkey')||''}catch(e){}
 const api=async p=>{const r=await fetch(p,{headers:{'x-key':key}});if(!r.ok)throw r.status;return r.json()};
@@ -49,10 +62,10 @@ try{const j=await api('/api/preview?'+new URLSearchParams({id:d.cid||'',name:m?m
 // karakter "saya"
 const me=new THREE.Group();sc.add(me);
 const part=(w,h,d,c,x,y,z)=>box(w,h,d,lam({color:c}),x,y,z,me);
-const legs=[-.16,.16].map(x=>part(.26,.7,.28,0x2b3a55,x,.35,0));part(.64,.72,.34,0xe8772e,0,1.06,0);
-const arms=[-.43,.43].map(x=>part(.2,.68,.24,0xe8772e,x,1.06,0));part(.48,.46,.46,0xc98e66,0,1.66,0);part(.52,.16,.5,0x1f6f5c,0,1.94,0);part(.3,.05,.2,0x1f6f5c,0,1.88,-.32);
+const legs=[-.16,.16].map(x=>part(.26,.7,.28,0x172b49,x,.35,0));part(.64,.72,.34,0x087d9b,0,1.06,0);
+const arms=[-.43,.43].map(x=>part(.2,.68,.24,0x087d9b,x,1.06,0));part(.48,.46,.46,0xc98e66,0,1.66,0);part(.52,.16,.5,0x00cde8,0,1.94,0);part(.3,.05,.2,0x00cde8,0,1.88,-.32);
 [-.11,.11].forEach(x=>part(.08,.07,.02,0x222222,x,1.7,-.24));
-const lc=document.createElement('canvas');lc.width=128;lc.height=48;const lg=lc.getContext('2d');lg.fillStyle='#000a';lg.fillRect(0,0,128,48);lg.fillStyle='#5f8';lg.font='bold 30px monospace';lg.textAlign='center';lg.fillText('Saya',64,34);
+const lc=document.createElement('canvas');lc.width=128;lc.height=48;const lg=lc.getContext('2d');lg.fillStyle='#000a';lg.fillRect(0,0,128,48);lg.fillStyle='#55eaff';lg.font='bold 30px monospace';lg.textAlign='center';lg.fillText('Saya',64,34);
 const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(lc)}));tag.scale.set(.6,.22,1);tag.position.y=2.25;me.add(tag);
 let ang=.18;me.scale.setScalar(.75);
 const COL={Bot:'#5df',Channel:'#fc5',Grup:'#6f8',Web:'#d9f'};
